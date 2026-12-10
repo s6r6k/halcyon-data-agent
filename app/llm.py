@@ -24,8 +24,8 @@ from pydantic import BaseModel
 
 load_dotenv()  # reads your .env file into environment variables
 
-MODEL = os.getenv("OPENAI_MODEL", "gpt-6-luna")
-REASONING_EFFORT = os.getenv("OPENAI_REASONING_EFFORT", "").strip()
+MODEL = os.getenv("OPENROUTER_MODEL", "meta/muse-ember-1.1:free")
+REASONING_EFFORT = os.getenv("OPENROUTER_REASONING_EFFORT", "").strip()
 MAX_OUTPUT_TOKENS = 8000
 
 T = TypeVar("T", bound=BaseModel)
@@ -36,11 +36,15 @@ def get_client() -> AsyncOpenAI:
     """Create the async client once and reuse it."""
     global _client
     if _client is None:
-        if not os.getenv("OPENAI_API_KEY"):
+        api_key = os.getenv("OPENROUTER_API_KEY")
+        if not api_key:
             raise RuntimeError(
-                "OPENAI_API_KEY is missing. Copy .env.example to .env and add your key."
+                "OPENROUTER_API_KEY is missing. Add your OpenRouter key to .env and restart the server."
             )
-        _client = AsyncOpenAI()  # reads OPENAI_API_KEY from the environment
+        _client = AsyncOpenAI(
+            api_key=api_key,
+            base_url="https://openrouter.ai/api/v1",
+        )
     return _client
 
 
